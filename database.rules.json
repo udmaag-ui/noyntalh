@@ -1,0 +1,37 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "control": {},
+        "done": { "$k": { ".validate": "newData.isBoolean()" } },
+        "meta": { "$i": { ".validate": "newData.hasChildren(['n'])" } },
+        "adj": { "$i": { ".validate": "newData.isNumber()" } },
+        "teams": {
+          "$i": {
+            "rules": { ".validate": "newData.isBoolean()" },
+            "clicked": { "$c": { ".validate": "newData.isString()" } },
+            "m": {
+              "s0": { ".validate": "newData.isString() && newData.val().length < 30" },
+              "s1": { ".validate": "newData.isString() && newData.val().length < 30" },
+              "s2": { ".validate": "newData.isString() && newData.val().length < 30" },
+              "pick": { ".validate": "newData.isString() && newData.val().matches(/^[ABCD]$/)" },
+              "t2": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            },
+            "eng": {},
+            "$other": { ".validate": false }
+          }
+        },
+        "ideas": { "$id": { ".validate": "newData.hasChildren(['i', 'text']) && newData.child('text').val().length < 2000" } },
+        "works": { "$id": { ".validate": "newData.hasChildren(['team'])" } },
+        "answers": { "$id": { ".validate": "newData.hasChildren(['team'])" } },
+        "content": {},
+        "videos": { "$k": { ".validate": "newData.isString() && newData.val().beginsWith('https://')" } },
+        "presence": {},
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
