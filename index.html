@@ -448,6 +448,7 @@
       </div>
     </div>
     <div id="stomach-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <div class="text-center pt-3"><button onclick="historyFinish()" class="bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-fredoka font-bold text-xl px-8 py-3 rounded-2xl">✅ Түүхийн өртөө дууслаа · Биологи руу →</button></div>
 
   </section>
 
@@ -511,6 +512,7 @@
     </div>
     <div class="bg-slate-900/60 rounded-3xl p-4"><h3 class="font-fredoka text-xl text-cyan-300 mb-2">📱 Багуудын явц (бодит цагт)</h3><div id="eng-teams" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"></div></div>
     <div class="score-panel bg-slate-900/60 rounded-3xl p-4"></div>
+    <div class="text-center"><button onclick="engFinish()" class="bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-fredoka font-bold text-xl px-8 py-3 rounded-2xl">✅ Англи хэлний өртөө дууслаа · Математик руу →</button></div>
   </section>
 
   <div id="zoom" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-3" onclick="this.classList.add('hidden')"><img id="zoom-img" class="max-w-full max-h-full rounded-2xl"></div>
@@ -1216,7 +1218,10 @@
     }
 
     function resetProgress() {
-      if (!confirm('Бүх багийн хариулт, даалгавар, оноог устгах уу?')) return;
+      if ((window.FIREBASE_CONFIG || {}).apiKey && notReady()) return;
+      if (!confirm('Шинээр эхлэх үү? Бүх багийн хариулт, даалгавар, оноо устна.')) return;
+      if (Object.keys(VIDS).length && confirm('Оруулсан бичлэгүүдийг бас хасах уу? (Cancel = бичлэг үлдээнэ)')) Object.keys(VIDS).forEach(dropVideo);
+      timerEnd = 0; hubMathTab = null; curLesson = null;
       teams.forEach(t => { t.rulesConfirmed = false; });
       done.clear();
       submissions.length = 0;
@@ -1227,7 +1232,8 @@
       renderNodes();
       renderTeacher();
       renderTeamsAndSubmissions();
-      showToast("Явц дахин эхэллээ ↺");
+      syncPush(); navigateTo('page-welcome');
+      showToast("Шинэ хичээл эхлэхэд бэлэн ↺");
     }
 
     function navigateTo(id) {
@@ -1392,6 +1398,7 @@
       victoryShown = true; done.add('history');
       document.getElementById('victory').classList.remove('hidden');
     }
+    function historyFinish() { done.add('history'); victoryShown = true; $('victory').classList.add('hidden'); showToast('Түүхийн цоорхой гүйцэтгэгдлээ ✅'); openBiology(); }
     function revealMilkToTeams() {
       milkRevealed = true; showMilkInHub = true;
       renderMilkIdeasAndHub();
@@ -1468,7 +1475,7 @@
       if (k === eng.order[eng.i].k) { showToast('✅ Correct! ' + eng.order[eng.i].en); eng.i++; engQ(); }
       else { eng.mistakes++; const b = document.getElementById('q-' + k); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); showToast('❌ Try again!'); }
     }
-    function engFinish() { engStage = 0; done.add('english'); showToast('Англи хэлний цоорхой гүйцэтгэгдлээ ✅'); navigateTo('page-map'); }
+    function engFinish() { engStage = 0; done.add('english'); showToast('Англи хэлний цоорхой гүйцэтгэгдлээ ✅'); openMath(); }
 
     /* ===================== v3: MATH / LIT / PE / SUMMARY ===================== */
     const $ = id => document.getElementById(id);
@@ -1617,8 +1624,7 @@
     function songBlock(i) { const b = [['Бадаг 1', POEM.b1, '#fbbf24'], ['Дахилт', POEM.ref, '#f472b6'], ['Бадаг 2', POEM.b2, '#fbbf24'], ['Дахилт', POEM.ref, '#f472b6']][i]; playMelody(); $('song-lines').innerHTML = `<div class="slide-in text-center"><div class="font-fredoka text-2xl" style="color:${b[2]}">${b[0]}</div>${b[1].map(l => `<div class="text-xl md:text-3xl font-bold">${l}</div>`).join('')}</div>`; }
     function litFinish() { done.add('literature'); showToast('Уран зохиол, Бага ангийн цоорхой гүйцэтгэгдлээ ✅'); openSummary(); }
     mkDeck('lit', '🎵 Уран зохиол · Бага ангийн ойн цоорхой', [
-      { t: '', next: 'Үргэлжлүүлэх →', html: () => `<div class="text-center py-10 relative overflow-hidden"><div class="flt text-8xl">📜</div><h2 class="font-fredoka text-4xl md:text-7xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent mt-4">Монгол хэлний цоорхойд тавтай морил</h2><p class="text-xl md:text-2xl text-slate-300 mt-4">Бадаг, шад, холбоцтой танилцаж, хамтдаа дуулцгаая! 🎤</p><div class="text-5xl mt-6 flt">🎵 🎶 🎼</div></div>` },
-      { t: 'Шүлгийн бүтэц', s: 'Бадаг · Шад · Холбоц', next: 'Дараагийн хуудас →', html: () => `<div class="grid md:grid-cols-3 gap-5">${infoCard(1, 'БАДАГ', '#fde047', 'Утга санаа, холбоц, айзмаараа нэгдсэн хэд хэдэн шадын цогц хэсэг юм.')}${infoCard(2, 'ШАД', '#6ee7b7', 'Шүлгийн нэг мөр буюу өгүүлэмж, айзам хэмнэлийн нэгж юм.')}${infoCard(3, 'ХОЛБОЦ', '#67e8f9', 'Мөрүүдийн эхэл эсвэл төгсгөлд үг, авиаг давтан аялгуулаг уялдуулах арга юм.')}</div>` },
+      { t: '', next: 'Үргэлжлүүлэх →', html: () => `<div class="text-center py-10 relative overflow-hidden"><div class="flt text-8xl">📜</div><h2 class="font-fredoka text-4xl md:text-7xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent mt-4">Уран зохиолын цоорхойд тавтай морил</h2><p class="text-xl md:text-2xl text-slate-300 mt-4">Бадаг, шад, холбоцтой танилцаж, хамтдаа дуулцгаая! 🎤</p><div class="text-5xl mt-6 flt">🎵 🎶 🎼</div></div>` },
       { t: 'Хөрөнгө ба талх', s: 'Дууны үг (Дахилттай хувилбар)', next: '🎼 Дараагийн хуудас →', html: () => `<div class="flex flex-wrap justify-center gap-3 mb-4">${Object.keys(MODES).map(m => `<button class="lmb font-fredoka text-xl font-bold px-6 py-3 rounded-2xl text-slate-950 transition hover:scale-110" data-m="${m}" style="background:${MODES[m][1]}" onclick="litMode('${m}')">${MODES[m][0]}</button>`).join('')}</div><div id="lit-mode-txt" class="text-center text-lg text-amber-200 mb-4">Товч дарж шүлгээс хайж олоорой 👇</div><div class="bg-slate-950/70 rounded-3xl p-4 md:p-8 border border-slate-700">${poemHtml()}</div>` },
       { t: 'Шүлэг + Ая = Дуу 🎶', s: 'Дуу нь «Бадаг — Дахилт» бүтэцтэй', next: '🎤 Дагаж дуулъя →', html: () => `<div class="flex flex-wrap items-center justify-center gap-4 text-center"><div class="bg-slate-900 border-2 border-amber-300 rounded-3xl px-6 py-4"><div class="text-5xl">📜</div><div class="font-fredoka text-xl text-amber-300">Шүлэг</div></div><div class="text-5xl">＋</div><button onclick="addMelody()" class="bg-sky-500 hover:bg-sky-400 rounded-3xl px-6 py-4 hover:scale-110 transition"><div class="text-5xl">🎼</div><div class="font-fredoka text-xl">Ая нэмэх (дар!)</div></button><div class="text-5xl">＝</div><div class="bg-slate-900 border-2 border-pink-300 rounded-3xl px-6 py-4"><div class="text-5xl">🎤</div><div class="font-fredoka text-xl text-pink-300">Дуу</div></div></div><div id="song-eq" class="hidden mt-6"><div class="text-center text-3xl nt" style="opacity:0">🎵 🎶 🎵 🎶</div><p class="text-center text-xl my-3">Дуу = <b class="text-amber-300">Бадаг</b> + <b class="text-pink-300">Дахилт</b> · Блок дээр дарж сонсоорой!</p><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${[['Бадаг 1', '#fbbf24'], ['Дахилт', '#f472b6'], ['Бадаг 2', '#fbbf24'], ['Дахилт', '#f472b6']].map((b, i) => `<button onclick="songBlock(${i})" class="rounded-2xl py-6 font-fredoka text-xl font-bold text-slate-950 hover:scale-105 transition" style="background:${b[1]}">${b[0]}</button>`).join('')}</div><div id="song-lines" class="mt-5 bg-slate-950/70 rounded-3xl p-5 min-h-[120px]"></div></div>` },
       { t: '🎤 Дагаад дуулаарай!', s: 'Видеог тоглуулж, шүлгийг том дуугаар дуулцгаая', next: '🏁 Дүгнэлт →', init: () => restoreVid('lit'), html: () => `<div class="grid lg:grid-cols-3 gap-5"><div class="lg:col-span-2 space-y-4">${vidBox('lit')}<div class="bg-slate-950/70 rounded-3xl p-4 text-xl md:text-2xl font-bold leading-snug">${[...POEM.b1, ...POEM.ref].join('<br>')}</div></div><div>${SP}</div></div>` }
@@ -1652,7 +1658,7 @@
       <div class="grid lg:grid-cols-4 gap-5 mt-6 items-center"><div class="text-center"><div id="sum-bread" class="inline-block transition-transform duration-700 ${all ? 'flt' : ''}" style="transform:scale(${0.65 + n * 0.1})"></div><div class="h-3 bg-slate-800 rounded-full overflow-hidden mt-3"><div class="h-full bg-amber-400 transition-all duration-700" style="width:${n / SUM.length * 100}%"></div></div><div class="text-sm text-slate-300 mt-1">${n} / ${SUM.length} нээгдсэн</div></div>
       <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-3 gap-3">${SUM.map((c, i) => sumOpen.has(i) ? `<div class="sumc slide-in rounded-3xl p-4 border-4" style="border-color:${c[3]};background:${c[3]}22"><div class="font-fredoka text-xl" style="color:${c[3]}">${c[0]} ${c[1]}</div><p class="mt-2 text-sm md:text-base">${c[2]}</p></div>` : `<div class="sumc rounded-3xl p-4 border-4 border-dashed flex flex-col items-center justify-center text-center bg-slate-900/70" style="border-color:${c[3]}" onclick="sumToggle(${i})"><div class="text-5xl flt">${c[0]}</div><div class="font-fredoka text-lg mt-1" style="color:${c[3]}">${i + 1}. ${c[1]}</div><div class="text-xs text-slate-400">Дарж нээ!</div></div>`).join('')}</div></div>
       ${all ? `<div class="slide-in mt-6 text-center bg-amber-400/15 border-2 border-amber-300 rounded-3xl p-5"><div class="font-fredoka text-3xl md:text-4xl text-amber-200">🎉 Баяр хүргэе! Та 6 цоорхойг бүгдийг амжилттай давлаа! 🏆</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">${rank.map((t, i) => `<div class="rounded-2xl bg-slate-900/80 border-2 ${i === 0 ? 'border-amber-300 scale-105' : 'border-slate-700'} p-3"><div class="text-4xl">${med[i] || '🏅'}</div><div class="font-fredoka text-lg">${t.emoji || ''} ${escapeHtml(t.name)}</div><div class="font-fredoka text-3xl text-amber-300">${t.score}</div></div>`).join('')}</div></div>` : ''}
-      <div class="flex justify-between pt-5 mt-5 border-t border-slate-700"><button onclick="navigateTo('page-map')" class="text-slate-300 hover:text-white px-4 py-2 rounded-xl font-semibold">🗺️ Газрын зураг</button><button onclick="openSummary()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl font-semibold">↺ Дахин нээх</button></div>`;
+      <div class="flex justify-between pt-5 mt-5 border-t border-slate-700"><button onclick="navigateTo('page-map')" class="text-slate-300 hover:text-white px-4 py-2 rounded-xl font-semibold">🗺️ Газрын зураг</button><button onclick="openSummary()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl font-semibold">↺ Дахин нээх</button><button onclick="freshStart()" class="bg-rose-500 hover:bg-rose-400 text-white font-bold px-4 py-2 rounded-xl">🔄 Бүгдийг шинээр эхлэх</button></div>`;
       const b = createMrBreadSVG(130); b.style.borderRadius = '50%'; $('sum-bread').appendChild(b);
     }
     /* ===================== end v3 ===================== */
@@ -1760,7 +1766,7 @@
     function applyRemote(d) {
       const c = d.control || {};
       if ((c.mathStage | 0) !== mathStage) hubMathTab = null;
-      mathStage = c.mathStage | 0; engStage = c.engStage | 0; showMilkInHub = !!c.milkOpen; milkRevealed = !!c.milkRevealed; m2reveal = !!c.m2reveal; epoch = c.epoch | 0;
+      mathStage = c.mathStage | 0; engStage = c.engStage | 0; showMilkInHub = !!c.milkOpen; milkRevealed = !!c.milkRevealed; m2reveal = !!c.m2reveal; if (ready && (c.epoch | 0) !== epoch) clearLocalView(); epoch = c.epoch | 0;
       if ((c.timerEnd || 0) !== timerEnd) {
         timerEnd = c.timerEnd || 0;
         if (timerEnd > serverNow()) runMilkTimer(); else { clearInterval(milkIntervalId); timerEnd = 0; milkRemainingSec = 60; updateTimerDisplays(); }
@@ -1784,6 +1790,7 @@
       Object.assign(pageSettings, defaults.settings, content.settings || {});
       keys.forEach(k => { clearingData[k].theory = content.theory?.[k] || defaults.theory[k]; customTasks[k] = []; });
       Object.entries(content.tasks || {}).forEach(([id, t]) => { if (customTasks[t.k]) customTasks[t.k].push({ id, title: t.title, desc: t.desc }); });
+      Object.keys(VIDS).forEach(k => { if (VIDS[k].startsWith('https:') && !(d.videos || {})[k]) dropVideo(k); });
       Object.assign(VIDS, d.videos || {});
       if (studentMode && teams[MY]) activeTeamName = teams[MY].name;
     }
@@ -1826,7 +1833,7 @@
     function renderJoin() {
       const w = $('page-welcome'); let h = $('join-box');
       if (!h) { h = document.createElement('div'); h.id = 'join-box'; h.className = 'mt-6 border-t border-slate-700 pt-4'; w.appendChild(h); }
-      h.innerHTML = `<div class="font-fredoka text-sky-300 mb-2">🎒 Сурагч уу? Багаа сонгоод орно уу</div><div class="flex flex-wrap justify-center gap-2">${teams.map((t, i) => `<a href="${escapeHtml(teamLink(i))}" class="px-4 py-2 rounded-xl bg-slate-800 border border-sky-400/50 font-bold text-sm">${t.emoji || '🏅'} ${escapeHtml(t.name)}</a>`).join('')}</div>`;
+      h.innerHTML = `<button onclick="freshStart()" class="mb-4 bg-rose-500 hover:bg-rose-400 text-white font-bold px-5 py-2 rounded-2xl">🔄 Бүгдийг шинээр эхлэх</button><div class="font-fredoka text-sky-300 mb-2">🎒 Сурагч уу? Багаа сонгоод орно уу</div><div class="flex flex-wrap justify-center gap-2">${teams.map((t, i) => `<a href="${escapeHtml(teamLink(i))}" class="px-4 py-2 rounded-xl bg-slate-800 border border-sky-400/50 font-bold text-sm">${t.emoji || '🏅'} ${escapeHtml(t.name)}</a>`).join('')}</div>`;
     }
 
     function notReady() {
@@ -1839,6 +1846,20 @@
       if (!h) { h = document.createElement('div'); h.id = 'math-live'; h.className = 'bg-slate-800/70 border-2 border-violet-400/50 rounded-2xl p-4 overflow-x-auto'; $('teacher-panel-teams').prepend(h); }
       const mark = (v, ok) => v ? `<span class="${ok ? 'text-emerald-300' : 'text-rose-300'}">${ok ? '✅' : '❌'} ${escapeHtml(v)}</span>` : '<span class="text-slate-500">—</span>';
       h.innerHTML = `<h3 class="font-fredoka text-lg text-violet-300">📐 Математикийн хариултууд (шууд)</h3><div class="text-xs mb-2 ${online ? 'text-emerald-300' : 'text-amber-300'}">${online ? '🟢 Холбогдсон' : '⚠️ ' + escapeHtml(syncNote) + ' — өөр төхөөрөмжийн хариулт ирэхгүй'}</div><table class="w-full text-sm text-left"><tr class="text-slate-400"><th class="p-1">Баг</th><th>1-р нүд</th><th>2-р нүд</th><th>3-р нүд</th><th>Дасгал 1</th><th>Дасгал 2</th></tr>${teams.map(t => { const m = t.m || { s: [] }; return `<tr class="border-t border-slate-700"><td class="p-1 font-bold">${t.emoji || '🏅'} ${escapeHtml(t.name)}</td>${[0, 1, 2].map(j => `<td>${mark(m.s[j], m.s[j] === M1[j])}</td>`).join('')}<td>${m.s.filter((v, j) => v && v === M1[j]).length} зөв</td><td>${mark(m.pick, m.pick === 'B')}</td></tr>`; }).join('')}</table>`;
+    }
+
+    function dropVideo(k) {
+      delete VIDS[k]; const v = $('vid-' + k); if (v) { v.removeAttribute('src'); v.load(); }
+    }
+    function freshStart() {
+      const pin = prompt('Багшийн ПИН код:'); if (pin === null) return;
+      if (pin.trim() !== '1234') { showToast('Пин код буруу байна!'); return; }
+      resetProgress();
+    }
+    /* өөр төхөөрөмж дээр шинээр эхлүүлэхэд энэ дэлгэцийн түр төлөвийг цэвэрлэнэ */
+    function clearLocalView() {
+      victoryShown = false; sumOpen = new Set(); hubMathTab = null; $('victory').classList.add('hidden');
+      ['hub-work-input', 'hub-milk-input', 'milk-idea-input', 'student-answer-input'].forEach(id => { if ($(id)) $(id).value = ''; });
     }
 
     async function startSync() {
