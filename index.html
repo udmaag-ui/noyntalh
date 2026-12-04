@@ -111,6 +111,29 @@
     }
     .uk{display:inline-block;width:1.5em;height:.95em;vertical-align:-.1em;border-radius:.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath fill='%23012169' d='M0 0h60v30H0z'/%3E%3Cpath stroke='%23fff' stroke-width='6' d='M0 0l60 30M60 0L0 30'/%3E%3Cpath stroke='%23C8102E' stroke-width='2.5' d='M0 0l60 30M60 0L0 30'/%3E%3Cpath stroke='%23fff' stroke-width='10' d='M30 0v30M0 15h60'/%3E%3Cpath stroke='%23C8102E' stroke-width='6' d='M30 0v30M0 15h60'/%3E%3C/svg%3E") center/cover}
     body.sm #victory{display:none !important}
+    /* ===== ухаалаг самбар: багшийн дэлгэц ===== */
+    body.tb > section{padding:1rem 1.5rem !important}
+    body.tb > section.space-y-5 > * + *{margin-top:.75rem !important}
+    body.tb > section h2{font-size:2.1rem !important;line-height:1.2 !important;margin-top:.25rem !important}
+    body.tb .text-7xl{font-size:3rem !important;line-height:1.1 !important}
+    body.tb .text-8xl{font-size:3.75rem !important;line-height:1.1 !important}
+    body.tb #welcome-title{font-size:3rem !important}
+    body.tb #welcome-bread-svg{width:5rem;height:5rem}
+    body.tb #rules-list > li{padding:.5rem 1rem;margin-top:.4rem}
+    body.tb #map{max-height:calc(100vh - 300px);width:100%}
+    body.tb .frame img{max-height:calc(100vh - 330px);object-fit:contain}
+    body.tb #stomach-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    body.tb #stomach-grid svg{max-width:170px}
+    body.tb [id^="vid-"]{max-height:34vh}
+    body.tb .poem{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:1.3rem !important}
+    body.tb .poem > * {margin:0 !important}
+    body.tb .poem .stz{padding:.4rem .8rem}
+    @media (min-width:1100px){
+      body.tb #page-english:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-items:start}
+      body.tb #page-english > *{margin:0 !important}
+      body.tb #page-english > :first-child, body.tb #page-english > :last-child{grid-column:1/-1}
+      body.tb #page-english img[alt^="Vocabulary"]{max-height:34vh;object-fit:contain}
+    }
   </style>
 </head>
 <body id="app-body" class="theme-forest p-3 md:p-6 flex flex-col items-center gap-4">
@@ -538,7 +561,26 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script>
+// 1) Firebase Console → Project settings → Your apps → Web app → "firebaseConfig"-оос хуулж бөглөнө.
+//    databaseURL заавал байх ёстой (Realtime Database үүсгэсний дараа гарна).
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA5NT0-ss6JAlInwoU5IOaE9g1AUboGoyw",
+  authDomain: "intagrats-hicheel.firebaseapp.com",
+  databaseURL: "https://intagrats-hicheel-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "intagrats-hicheel",
+  storageBucket: "intagrats-hicheel.firebasestorage.app",
+  messagingSenderId: "259207486928",
+  appId: "1:259207486928:web:24d455dc60d0162c47edd5"
+};
+
+// 2) Бичлэг, зураг хадгалах (үнэгүй, карт шаардахгүй) — cloudinary.com
+//    Settings → Upload → Upload presets → Add preset → Signing mode: Unsigned
+window.CLOUDINARY = { cloudName: "f3dfqa6g", uploadPreset: "talh_video" };
+
+// Эсвэл Firebase Storage ашиглах бол true болгоно (Blaze төлөвлөгөө шаардана).
+window.USE_FIREBASE_STORAGE = false;
+  </script>
   <script>
     const clearingData = {
       history:{title:"1. Түүхийн ойн цоорхой",icon:"🏛️",subtitle:"Түүхэн цаг хугацаа ба Ноён Талхны үүсэл",theory:"Эртний Египетээс эхлэн талх ба исгэлтийн түүх хэрхэн эхэлсэн бэ? Хүн төрөлхтний газар тариалангийн анхны алхмууд болон монголчуудын уламжлалт хүнсний түүхтэй танилцацгаая.",tasks:"1-р баг: Эртний Египетийн гурил тээрэмдэх аргыг тайлбарлаж бичих.<br>2-р баг: Монгол түмний цагаан идээнээс талх орлох ямар түүхэн хүнснүүд байсныг нэрлэх.",color:"amber",note:"Египетчүүд чулуун тээрмээр улаанбуудай, арвайг нунтаглаж, анх исгэлтэй талх жигнэсэн. Монголчууд борц, боов, аарц, бүрэнхий зэргийг хэрэглэдэг."},
@@ -1001,7 +1043,7 @@
     }
 
     function applyPageSettings() {
-      document.getElementById('app-body').className = `${pageSettings.theme} p-3 md:p-6 flex flex-col items-center gap-4`;
+      const bc = document.getElementById('app-body').classList; bc.remove('theme-forest', 'theme-sunset', 'theme-ocean'); bc.add(pageSettings.theme);
       document.getElementById('welcome-title').innerText = pageSettings.welcomeTitle;
       document.getElementById('welcome-subtitle').innerText = pageSettings.welcomeSubtitle;
       document.getElementById('welcome-start-btn').innerText = pageSettings.startBtnText;
@@ -1967,6 +2009,7 @@
     let fitT; const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitPage, 60); };
     if (!studentMode) {
       window.addEventListener('resize', fitSoon);
+      document.addEventListener('load', fitSoon, true);
       new MutationObserver(fitSoon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
       document.body.classList.add('tb');
     }
