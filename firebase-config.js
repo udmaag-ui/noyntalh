@@ -12,7 +12,7 @@ window.FIREBASE_CONFIG = {
 
 // 2) Бичлэг, зураг хадгалах (үнэгүй, карт шаардахгүй) — cloudinary.com
 //    Settings → Upload → Upload presets → Add preset → Signing mode: Unsigned
-window.CLOUDINARY = { cloudName: "", uploadPreset: "" };
+window.CLOUDINARY = { cloudName: "f3dfqa6g", uploadPreset: "talh_video" };
 
 // Эсвэл Firebase Storage ашиглах бол true болгоно (Blaze төлөвлөгөө шаардана).
 window.USE_FIREBASE_STORAGE = false;
