@@ -135,10 +135,11 @@
   <section id="page-rules" class="hidden w-full max-w-3xl glass-card rounded-3xl p-6 md:p-8 shadow-2xl">
     <h2 id="rules-heading" class="font-fredoka text-3xl md:text-4xl font-bold text-amber-300 text-center mb-4">📜 Аяллын дэг</h2>
     <ul id="rules-list" class="space-y-3">
-      <li class="bg-slate-800/70 rounded-2xl p-4">👥 <b>Багаар ажиллана.</b> Бүх гишүүн санал бодлоо хуваалцана.</li>
-      <li class="bg-slate-800/70 rounded-2xl p-4">🗺️ <b>6 цоорхойг бүгдийг</b> дарааллаар нь эсвэл сонгон дайрна.</li>
-      <li class="bg-slate-800/70 rounded-2xl p-4">✅ Даалгавраа дуусгаад «Гүйцэтгэлээ» товчийг дарна.</li>
-      <li class="bg-slate-800/70 rounded-2xl p-4">🤝 Бусдыг сонсож, хүндэтгэнэ. Аюулгүй байдлын дүрмээ сахина.</li>
+      <li class="bg-slate-800/70 rounded-2xl p-4">👀 <b>Самбараа харъя</b> — Самбараа харж, анхаарлаа төвлөрүүлье.</li>
+      <li class="bg-slate-800/70 rounded-2xl p-4">🌐 <b>Вэбээ дагая</b> — Вэбээ дагаж, цэгцтэй ажиллая.</li>
+      <li class="bg-slate-800/70 rounded-2xl p-4">👥 <b>Багаараа зүтгэе</b> — Багаараа зүтгэж, үүргээ биелүүлье.</li>
+      <li class="bg-slate-800/70 rounded-2xl p-4">🤝 <b>Бие биенээ хүндэлье</b> — Бие биенээ хүндэлж, дэмжье.</li>
+      <li class="bg-slate-800/70 rounded-2xl p-4">⏳ <b>Хамтдаа хэмнэлээ барья</b> — Цагаа барьж, ээлжээ хүндэлье.</li>
     </ul>
 
     <div id="student-teams-box" class="mt-5 bg-slate-900/75 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
@@ -277,8 +278,9 @@
         <button onclick="submitHubMilkIdea()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-2 rounded-xl text-sm">Илгээх</button>
       </div>
       <div id="hub-milk-ideas-list" class="space-y-1.5 pt-1 text-sm"></div>
-      <div id="hub-stomach" class="hidden"></div>
     </div>
+    <div id="hub-stomach" class="hidden"></div>
+    <div id="hub-info" class="hidden bg-slate-800/70 border border-slate-700 rounded-2xl p-4"></div>
 
     <div id="hub-math" class="hidden bg-slate-800/70 border-2 border-violet-400/50 rounded-2xl p-4"></div>
     <div id="hub-english" class="hidden bg-slate-800/70 border-2 border-cyan-400/50 rounded-2xl p-4"></div>
@@ -290,7 +292,7 @@
         <input id="hub-work-input" type="text" placeholder="Даалгаврын хариулт эсвэл гүйцэтгэсэн ажлаа бичнэ үү..." class="flex-1 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm" onkeydown="if(event.key==='Enter')submitHubExerciseWork()">
         <button onclick="submitHubExerciseWork()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-sm">Даалгавар илгээх</button>
       </div>
-      <label class="block text-xs text-slate-300">📎 Зураг / бичлэг хавсаргах (заавал биш)<input id="hub-work-file" type="file" accept="image/*,video/*" class="block mt-1 text-xs"></label>
+      <label class="block text-xs text-slate-300">📎 Зураг / бичлэг / дуу хавсаргах (заавал биш)<input id="hub-work-file" type="file" accept="image/*,video/*,audio/*" class="block mt-1 text-xs"></label>
       <div id="hub-submitted-works" class="space-y-1.5 pt-2 text-xs text-slate-300"></div>
     </div>
 
@@ -560,7 +562,7 @@
     const teams = [
       { name: "Bagel", emoji: "🥯", score: 0, rulesConfirmed: false },
       { name: "Preztel", emoji: "🥨", score: 0, rulesConfirmed: false },
-      { name: "Macaron", emoji: "🍬", score: 0, rulesConfirmed: false },
+      { name: "Princess", emoji: "👑", score: 0, rulesConfirmed: false },
       { name: "Bully pie", emoji: "🥧", score: 0, rulesConfirmed: false }
     ];
     let activeTeamName = "Bagel";
@@ -933,7 +935,7 @@
           showToast('Файл илгээж байна… ⏳');
           url = await uploadFile(f, 'works');
           if (!url) throw new Error('Cloud тохируулаагүй тул файл илгээх боломжгүй');
-          kind = f.type.startsWith('video') ? 'video' : 'image';
+          kind = f.type.split('/')[0];
         }
         studentExercises.unshift({ id: uid(), team, answer, url, kind, at: serverNow(), time: new Date().toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' }) });
         inp.value = ''; fi.value = '';
@@ -945,12 +947,13 @@
     function mediaHtml(w) {
       if (!w.url || !/^(https:|blob:)/.test(w.url)) return '';
       const u = escapeHtml(w.url);
+      if (w.kind === 'audio') return `<audio src="${u}" controls class="mt-2 w-full"></audio>`;
       return w.kind === 'video' ? `<video src="${u}" controls preload="metadata" class="mt-2 w-full max-w-sm rounded-xl"></video>` : `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" class="mt-2 max-h-48 rounded-xl"></a>`;
     }
 
     function renderMilkIdeasAndHub() {
       const hubMilkCard = document.getElementById('hub-milk-card');
-      if (hubMilkCard) hubMilkCard.classList.toggle('hidden', !showMilkInHub);
+      if (hubMilkCard) hubMilkCard.classList.toggle('hidden', stage !== 'h1');
 
       const listHtml = milkIdeas.length
         ? milkIdeas.map(item => `<div class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between gap-2"><span><b class="text-amber-300">${escapeHtml(item.team)}:</b> ${escapeHtml(item.text)}</span><span class="text-xs text-slate-400">${escapeHtml(item.time)}</span></div>`).join('')
@@ -1220,9 +1223,8 @@
 
     function resetProgress() {
       if ((window.FIREBASE_CONFIG || {}).apiKey && notReady()) return;
-      if (!confirm('Шинээр эхлэх үү? Бүх багийн хариулт, даалгавар, оноо устна.')) return;
-      if (Object.keys(VIDS).length && confirm('Оруулсан бичлэгүүдийг бас хасах уу? (Cancel = бичлэг үлдээнэ)')) Object.keys(VIDS).forEach(dropVideo);
-      timerEnd = 0; hubMathTab = null; curLesson = null;
+      if (!confirm('Шинээр эхлэх үү? Бүх багийн хариулт, даалгавар, оноо устна. Бичлэг хадгалагдана.')) return;
+      timerEnd = 0; hubMathTab = null; curLesson = null; stage = ''; bioIdx = 0;
       teams.forEach(t => { t.rulesConfirmed = false; });
       done.clear();
       submissions.length = 0;
@@ -1235,6 +1237,35 @@
       renderTeamsAndSubmissions();
       syncPush(); navigateTo('page-welcome');
       showToast("Шинэ хичээл эхлэхэд бэлэн ↺");
+    }
+
+    let stage = '';
+    const PAGE_STAGE = { 'page-history-milk': () => 'h1', 'page-stomach': () => 'h2', 'page-biology': () => 'bio', 'page-english': () => 'eng', 'page-math': () => 'math' + DK.math.i, 'page-lit': () => 'lit', 'page-pe': () => 'pe', 'page-summary': () => 'sum' };
+    function setStage(id) {
+      if (studentMode || !PAGE_STAGE[id]) return;
+      stage = PAGE_STAGE[id]();
+      if (stage === 'h2') milkRevealed = true;
+      syncPush();
+    }
+    function renderHub() {
+      const h = $('hub-info'); if (!h) return;
+      renderMilkIdeasAndHub(); renderHubEnglish();
+      const title = n => `<h3 class="font-fredoka text-xl text-amber-300 mb-3">${n}</h3>`;
+      let html = '';
+      if (!stage) html = `<div class="text-center py-8"><div class="text-6xl flt">🍞</div>${title('Багшийн даалгаврыг хүлээж байна…')}</div>`;
+      else if (stage === 'bio') { const d = BIO[bioIdx]; html = title('🔬 ' + d.t) + `<p class="mb-3">${d.s}</p>` + d.imgs.map(k => `<img src="${BIMG[k]}" class="w-full rounded-2xl mb-3" onclick="zoomImg('${k}')" alt="">`).join(''); }
+      else if (stage === 'pe') html = title('🏀 Сагсан бөмбөгийн дамжуулалт') + `<p>${clearingData.pe.theory}</p><p class="mt-2 font-bold">${clearingData.pe.tasks}</p>`;
+      else if (stage === 'lit') html = title('🎵 Хөрөнгө ба талх') + `<div class="text-lg font-bold leading-relaxed">${[...POEM.b1, '', ...POEM.ref, '', ...POEM.b2].join('<br>')}</div>`;
+      else if (stage === 'sum') html = title('🏠 Гэрийн даалгавар') + `<p class="text-xl font-bold">«Талх» сэдвээр шүлэг зохиож, AI-ыг ашиглаад дуу бүтээгээрэй. 🍞🎵</p>`;
+      h.classList.toggle('hidden', !html);
+      if (h.dataset.html !== html) { h.dataset.html = html; h.innerHTML = html; }
+      const lesson = { h1: 'history', h2: 'history', bio: 'biology', eng: 'english', pe: 'pe', lit: 'literature' }[stage] || (stage.startsWith('math') ? 'math' : '');
+      const mine = (customTasks[lesson] || []);
+      const tasks = $('hub-teacher-tasks');
+      tasks.innerHTML = mine.map(t => `<div class="bg-slate-900/80 border border-sky-500/30 rounded-xl p-3"><b>${escapeHtml(t.title)}</b><div class="text-xs mt-1">${escapeHtml(t.desc)}</div></div>`).join('');
+      tasks.parentElement.classList.toggle('hidden', !(mine.length || stage === 'sum'));
+      $('hub-timer-display').parentElement.classList.toggle('hidden', stage !== 'h1');
+      const v = $('hub-videos'); if (v) { v.classList.toggle('hidden', stage !== 'pe' && stage !== 'lit'); [...v.children].forEach(c => c.classList.toggle('hidden', c.dataset.k !== stage)); }
     }
 
     function navigateTo(id) {
@@ -1255,7 +1286,8 @@
       }
       if (id === 'page-stomach') { renderStomachs(); }
       if (id === 'page-english' || id === 'page-student-hub') renderAllScorePanels();
-      if (id === 'page-student-hub') { renderHubMath(); renderHubEnglish(); }
+      setStage(id);
+      if (id === 'page-student-hub') { renderHubVideos(); renderHubMath(); renderHub(); }
       if (id === 'page-teacher') switchTeacherTab(activeTeacherTab);
       curPage = id; if (id !== 'page-student-hub') lastTeacherPage = id; if (PAGE_LESSON[id]) curLesson = PAGE_LESSON[id];
       if (typeof renderNavBar === 'function' && !studentMode) { renderNavBar(); fitSoon(); }
@@ -1373,8 +1405,8 @@
     }
     function renderHubStomach() {
       const h = document.getElementById('hub-stomach'); if (!h) return;
-      h.classList.toggle('hidden', !milkRevealed);
-      if (!milkRevealed) return;
+      h.classList.toggle('hidden', stage !== 'h2');
+      if (stage !== 'h2') return;
       const t = teams.find(x => x.name === activeTeamName) || teams[0], st = teamStat(t);
       if (!h.dataset.built) { h.dataset.built = 1; h.innerHTML = `<div class="grid md:grid-cols-2 gap-4 items-center"><div id="hs-wrap" class="st-card bg-slate-900/80 border-2 border-slate-700 rounded-3xl p-4 text-center">${stomachSVG('h')}<div id="hs-txt" class="font-fredoka text-lg text-yellow-300 mt-2"></div><div class="h-4 bg-slate-800 rounded-full overflow-hidden mt-1"><div id="hs-bar" class="h-full bg-yellow-300 transition-all duration-1000"></div></div><div id="hs-ok" class="hidden mt-3 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-sm font-bold p-3">🦠 Цагаан идээнд агуулагдах ашигтай бактер ходоодны тэнцвэрийг хадгаллаа!</div></div><div><div class="font-fredoka text-lg text-emerald-300 mb-1" id="hs-title"></div><p class="text-xs text-slate-300 mb-3">Цагаан идээн дээрээ дарж ашигтай бактерийг ходоодонд оруул! 5 идээ илгээвэл ходоод 100% тэнцвэржинэ!</p><div id="hs-chips" class="flex flex-wrap gap-2"></div></div></div>`; }
       paintStomach('h', st);
@@ -1424,6 +1456,7 @@
       sl.innerHTML = `<div class="text-center mb-4"><h2 class="font-fredoka text-3xl md:text-5xl font-bold bg-gradient-to-r from-amber-300 via-emerald-300 to-sky-300 bg-clip-text text-transparent">${d.t}</h2><p class="text-slate-300 mt-2">${d.s}</p></div>` +
         `<div class="grid grid-cols-1 ${cols} gap-5 items-center">${d.imgs.map(k => `<div class="frame" onclick="zoomImg('${k}')"><img src="${BIMG[k]}" class="w-full block" alt=""></div>`).join('')}</div>`;
       sl.classList.remove('slide-in'); void sl.offsetWidth; sl.classList.add('slide-in');
+      if (curPage === 'page-biology') syncPush();
       document.getElementById('bio-next').textContent = d.next;
       document.getElementById('bio-prev').style.visibility = bioIdx ? 'visible' : 'hidden';
       document.getElementById('bio-dots').innerHTML = BIO.map((_, i) => `<span class="${i === bioIdx ? 'on' : ''}"></span>`).join('');
@@ -1493,7 +1526,7 @@
     function renderDeck(id, keep) {
       const d = DK[id], sl = d.slides[d.i], h = $(id + '-slide');
       h.innerHTML = (sl.t ? `<div class="text-center mb-4"><h2 class="font-fredoka text-3xl md:text-5xl font-bold bg-gradient-to-r from-amber-300 via-emerald-300 to-sky-300 bg-clip-text text-transparent">${sl.t}</h2>${sl.s ? `<p class="text-slate-300 mt-2">${sl.s}</p>` : ''}</div>` : '') + sl.html();
-      if (!keep) { h.classList.remove('slide-in'); void h.offsetWidth; h.classList.add('slide-in'); if (sl.enter) sl.enter(); }
+      if (!keep) { h.classList.remove('slide-in'); void h.offsetWidth; h.classList.add('slide-in'); if (sl.enter) sl.enter(); if (curPage === 'page-' + id) setStage(curPage); }
       $(id + '-next').textContent = sl.next;
       $(id + '-prev').style.visibility = d.i ? 'visible' : 'hidden';
       $(id + '-dots').innerHTML = d.slides.map((_, i) => `<span class="${i === d.i ? 'on' : ''}"></span>`).join('');
@@ -1514,7 +1547,7 @@
     const SP = `<div class="score-panel"></div>`;
     const VIDS = {};
     function vidBox(k) {
-      return `<div class="bg-slate-900/80 border-4 border-amber-300/60 rounded-3xl p-3 space-y-3"><label class="flex flex-wrap items-center justify-center gap-3 cursor-pointer bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-5 py-3 rounded-2xl">📤 Видео оруулах (1 минут)<input type="file" accept="video/*" class="hidden" onchange="loadVid('${k}',this)"></label><video id="vid-${k}" controls class="w-full rounded-2xl bg-black aspect-video"></video></div>`;
+      return `<div class="bg-slate-900/80 border-4 border-amber-300/60 rounded-3xl p-3 space-y-3"><label class="flex flex-wrap items-center justify-center gap-3 cursor-pointer bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-5 py-3 rounded-2xl">📤 Видео оруулах (1 минут)<input type="file" accept="video/*" class="hidden" onchange="loadVid('${k}',this)"></label><video id="vid-${k}" controls preload="metadata" class="w-full rounded-2xl bg-black aspect-video"></video>${(window.CLOUDINARY || {}).cloudName || window.USE_FIREBASE_STORAGE ? '<p class="text-xs text-emerald-300 text-center">☁️ Нэг удаа оруулахад вэб дээр хадгалагдана</p>' : '<p class="text-sm text-rose-300 text-center font-bold">⚠️ Cloudinary тохируулаагүй тул бичлэг хадгалагдахгүй</p>'}</div>`;
     }
     async function loadVid(k, inp) {
       const f = inp.files[0]; if (!f) return; inp.value = '';
@@ -1523,6 +1556,7 @@
       catch (e) { showToast('❌ ' + e.message); }
     }
     function restoreVid(k) { if (VIDS[k]) $('vid-' + k).src = VIDS[k]; }
+    /* бичлэг cloud-д хадгалагдсан тул дахин эхлүүлэхэд устгахгүй */
 
     /* ---------- MATH ---------- */
     const MD = {
@@ -1571,7 +1605,9 @@
     }
     function renderHubMath() {
       const h = $('hub-math'); if (!h) return;
-      h.classList.remove('hidden'); const tab = hubMathTab || (mathStage === 2 ? 2 : 1);
+      h.classList.toggle('hidden', !stage.startsWith('math')); if (!stage.startsWith('math')) return;
+      if (stage === 'math0') { h.innerHTML = `<h3 class="font-fredoka text-lg text-amber-300 mb-3">📐 Математик · Онол</h3><div class="bg-white rounded-2xl p-2 mb-3"><img src="${BIMG.m1}" class="w-full block" alt=""></div><div class="space-y-2">${MORD.map(k => `<div class="bg-slate-900/80 rounded-2xl p-3"><b style="color:${MD[k].c}">${MD[k].n}</b><div class="text-sm">${MD[k].d}</div></div>`).join('')}</div>`; return; }
+      const tab = stage === 'math2' ? 2 : 1;
       const t = teams.find(x => x.name === activeTeamName) || teams[0]; ensureM(t);
       let body;
       if (tab === 1) {
@@ -1580,7 +1616,7 @@
       } else {
         body = `<div class="grid sm:grid-cols-2 gap-4 items-center"><div class="bg-white rounded-2xl p-2">${circleSVG('100%')}</div><div><p class="font-bold mb-3">Өгсөн зургийг ажиглаад, том тойргийн диаметрийг олоорой.</p><div class="grid grid-cols-2 gap-2">${[['A', '2 см ба 4 см'], ['B', '8 см'], ['C', '2 см'], ['D', '4 см']].map(([L, x]) => `<button onclick="pickMath2('${L}')" class="rounded-2xl p-3 font-bold border-2 transition ${t.m.pick === L ? 'bg-amber-400 text-slate-950 border-amber-200 scale-105' : 'bg-slate-900 border-slate-600 hover:border-amber-400'}">${L}. ${x}</button>`).join('')}</div><div class="mt-2 text-sm text-slate-300">${t.m.pick ? 'Хариулт илгээгдлээ: ' + t.m.pick + ' (өөрчилж болно)' : ''}</div></div></div>`;
       }
-      h.innerHTML = `<div class="flex items-center justify-between mb-2"><h3 class="font-fredoka text-lg text-amber-300">📐 Математикийн даалгавар</h3><span class="text-xs px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">${t.emoji || ''} ${escapeHtml(t.name)}</span></div><div class="flex gap-2 mb-3">${[1, 2].map(n => `<button onclick="hubMathTab=${n};renderHubMath()" class="px-4 py-2 rounded-xl font-bold text-sm ${tab === n ? 'bg-violet-500 text-white' : 'bg-slate-900 border border-slate-600'}">Дасгал ${n}</button>`).join('')}</div>` + body;
+      h.innerHTML = `<div class="flex items-center justify-between mb-2"><h3 class="font-fredoka text-lg text-amber-300">📐 Математик · Дасгал ${tab}</h3><span class="text-xs px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">${t.emoji || ''} ${escapeHtml(t.name)}</span></div>` + body;
     }
     function selWord(w) { mathSelW = mathSelW === w ? null : w; renderHubMath(); }
     function dropWord(e, i) { e.preventDefault(); placeWord(i, e.dataTransfer.getData('text')); }
@@ -1658,7 +1694,7 @@
       $('page-summary').innerHTML = `<div class="text-center"><span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">🏁 Дүгнэлт</span><h2 class="font-fredoka text-3xl md:text-6xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-emerald-300 bg-clip-text text-transparent mt-2">Ноён Талхны аяллын дүгнэлт</h2><p class="text-slate-300 mt-1">Карт бүр дээр дарж, юу сурснаа нээгээрэй! Ноён Талх хөөж томорно 🍞</p></div>
       <div class="grid lg:grid-cols-4 gap-5 mt-6 items-center"><div class="text-center"><div id="sum-bread" class="inline-block transition-transform duration-700 ${all ? 'flt' : ''}" style="transform:scale(${0.65 + n * 0.1})"></div><div class="h-3 bg-slate-800 rounded-full overflow-hidden mt-3"><div class="h-full bg-amber-400 transition-all duration-700" style="width:${n / SUM.length * 100}%"></div></div><div class="text-sm text-slate-300 mt-1">${n} / ${SUM.length} нээгдсэн</div></div>
       <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-3 gap-3">${SUM.map((c, i) => sumOpen.has(i) ? `<div class="sumc slide-in rounded-3xl p-4 border-4" style="border-color:${c[3]};background:${c[3]}22"><div class="font-fredoka text-xl" style="color:${c[3]}">${c[0]} ${c[1]}</div><p class="mt-2 text-sm md:text-base">${c[2]}</p></div>` : `<div class="sumc rounded-3xl p-4 border-4 border-dashed flex flex-col items-center justify-center text-center bg-slate-900/70" style="border-color:${c[3]}" onclick="sumToggle(${i})"><div class="text-5xl flt">${c[0]}</div><div class="font-fredoka text-lg mt-1" style="color:${c[3]}">${i + 1}. ${c[1]}</div><div class="text-xs text-slate-400">Дарж нээ!</div></div>`).join('')}</div></div>
-      ${all ? `<div class="slide-in mt-6 text-center bg-amber-400/15 border-2 border-amber-300 rounded-3xl p-5"><div class="font-fredoka text-3xl md:text-4xl text-amber-200">🎉 Баяр хүргэе! Та 6 цоорхойг бүгдийг амжилттай давлаа! 🏆</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">${rank.map((t, i) => `<div class="rounded-2xl bg-slate-900/80 border-2 ${i === 0 ? 'border-amber-300 scale-105' : 'border-slate-700'} p-3"><div class="text-4xl">${med[i] || '🏅'}</div><div class="font-fredoka text-lg">${t.emoji || ''} ${escapeHtml(t.name)}</div><div class="font-fredoka text-3xl text-amber-300">${t.score}</div></div>`).join('')}</div></div>` : ''}
+      ${all ? `<div class="slide-in mt-6 text-center bg-amber-400/15 border-2 border-amber-300 rounded-3xl p-5"><div class="font-fredoka text-3xl md:text-4xl text-amber-200">🎉 Баяр хүргэе! Та 6 цоорхойг бүгдийг амжилттай давлаа! 🏆</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">${rank.map((t, i) => `<div class="rounded-2xl bg-slate-900/80 border-2 ${i === 0 ? 'border-amber-300 scale-105' : 'border-slate-700'} p-3"><div class="text-4xl">${med[i] || '🏅'}</div><div class="font-fredoka text-lg">${t.emoji || ''} ${escapeHtml(t.name)}</div><div class="font-fredoka text-3xl text-amber-300">${t.score}</div></div>`).join('')}</div></div><div class="slide-in mt-5 text-center bg-pink-500/15 border-2 border-pink-300 rounded-3xl p-5"><div class="font-fredoka text-2xl text-pink-300">🏠 Гэрийн даалгавар</div><p class="text-xl md:text-2xl font-bold mt-2">«Талх» сэдвээр шүлэг зохиож, AI-ыг ашиглаад дуу бүтээгээрэй. 🍞🎵</p></div>` : ''}
       <div class="flex justify-between pt-5 mt-5 border-t border-slate-700"><button onclick="navigateTo('page-map')" class="text-slate-300 hover:text-white px-4 py-2 rounded-xl font-semibold">🗺️ Газрын зураг</button><button onclick="openSummary()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl font-semibold">↺ Дахин нээх</button><button onclick="freshStart()" class="bg-rose-500 hover:bg-rose-400 text-white font-bold px-4 py-2 rounded-xl">🔄 Бүгдийг шинээр эхлэх</button></div>`;
       const b = createMrBreadSVG(130); b.style.borderRadius = '50%'; $('sum-bread').appendChild(b);
     }
@@ -1682,7 +1718,7 @@
     /* --- student English corner --- */
     function renderHubEnglish() {
       const h = $('hub-english'); if (!h) return;
-      const show = engStage === 1; h.classList.toggle('hidden', !show); if (!show) return;
+      h.classList.toggle('hidden', stage !== 'eng'); if (stage !== 'eng') return;
       const t = activeT(), e = ensureE(t);
       let body;
       if (!e.ord) body = `<div class="text-center py-4"><div class="text-6xl flt">🎧</div><p class="mt-2 text-slate-200">Англи үгийг сонсоод, зөв монгол нэртэй картыг дарна уу!</p><button onclick="startSE()" class="mt-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-fredoka font-bold text-lg px-8 py-3 rounded-2xl">▶ Эхлэх</button></div>`;
@@ -1705,11 +1741,7 @@
     /* --- teacher: device links + preview --- */
     function teamLink(i) { return location.origin + location.pathname + '?team=' + (i + 1) + (ROOM === 'talh' ? '' : '&room=' + ROOM); }
     function copyLink(i) { const u = teamLink(i); navigator.clipboard.writeText(u).then(() => showToast('Линк хууллаа 📋'), () => prompt('Линк:', u)); }
-    function previewHub(kind, i) {
-      if (i != null) selectStudentTeam(teams[i].name);
-      hubMathTab = kind === 'm2' ? 2 : kind === 'm1' ? 1 : null; engStage = kind === 'en' ? 1 : 0;
-      showMilkInHub = showMilkInHub; navigateTo('page-student-hub'); renderHubMath(); renderHubEnglish();
-    }
+    function previewHub(kind, i) { if (i != null) selectStudentTeam(teams[i].name); navigateTo('page-student-hub'); }
     function renderTeamDevices() {
       const h = $('dev-panel'); if (!h) return;
       h.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-fredoka text-lg text-sky-300">📱 Багийн төхөөрөмжүүд</h3><span class="text-xs ${online ? 'text-emerald-300' : 'text-amber-300'}">${online ? '🟢 Бодит цагийн холболт идэвхтэй' : '⚪ Холболтгүй'}</span></div><p class="text-xs text-slate-400">Сурагчид өөрийн багийн линкийг утас, таблетаараа нээнэ. Нэг багт олон төхөөрөмж орж болно.</p><div class="grid md:grid-cols-2 gap-2">${teams.map((t, i) => { const n = Object.keys(presence[i] || {}).length; return `<div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-3"><div class="flex items-center justify-between"><span class="font-fredoka text-amber-300">${t.emoji || '🏅'} ${escapeHtml(t.name)}</span><span class="text-xs ${n ? 'text-emerald-300' : 'text-slate-500'}">${n ? '🟢 ' + n + ' төхөөрөмж' : '⚪ хүлээж байна'}</span></div><div class="text-[11px] text-slate-400 break-all mt-1">${escapeHtml(teamLink(i))}</div><div class="flex gap-2 mt-2"><button onclick="copyLink(${i})" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">📋 Линк хуулах</button><button onclick="previewHub('', ${i})" class="bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded-lg text-xs font-semibold">👀 Харах</button></div></div>`; }).join('')}</div>`;
@@ -1733,7 +1765,7 @@
     function flatten() {
       const f = {};
       const put = (p, v) => { if (v !== null && v !== undefined && v !== false && v !== '' && v !== 0) f[p] = JSON.stringify(v); };
-      Object.entries({ mathStage, engStage, milkOpen: showMilkInHub, milkRevealed, m2reveal, epoch, timerEnd }).forEach(([k, v]) => put('control/' + k, v));
+      Object.entries({ stage, bioIdx, mathStage, engStage, milkOpen: showMilkInHub, milkRevealed, m2reveal, epoch, timerEnd }).forEach(([k, v]) => put('control/' + k, v));
       done.forEach(k => put('done/' + k, true));
       teams.forEach((t, i) => {
         if (i >= defaults.teams) put('meta/' + i, { n: t.name, e: t.emoji || '🏅' });
@@ -1767,7 +1799,7 @@
     function applyRemote(d) {
       const c = d.control || {};
       if ((c.mathStage | 0) !== mathStage) hubMathTab = null;
-      mathStage = c.mathStage | 0; engStage = c.engStage | 0; showMilkInHub = !!c.milkOpen; milkRevealed = !!c.milkRevealed; m2reveal = !!c.m2reveal; if (ready && (c.epoch | 0) !== epoch) clearLocalView(); epoch = c.epoch | 0;
+      mathStage = c.mathStage | 0; engStage = c.engStage | 0; stage = c.stage || ''; bioIdx = c.bioIdx | 0; showMilkInHub = !!c.milkOpen; milkRevealed = !!c.milkRevealed; m2reveal = !!c.m2reveal; if (ready && (c.epoch | 0) !== epoch) clearLocalView(); epoch = c.epoch | 0;
       if ((c.timerEnd || 0) !== timerEnd) {
         timerEnd = c.timerEnd || 0;
         if (timerEnd > serverNow()) runMilkTimer(); else { clearInterval(milkIntervalId); timerEnd = 0; milkRemainingSec = 60; updateTimerDisplays(); }
@@ -1801,20 +1833,20 @@
       if (curPage === 'page-math' && DK.math.i > 0) renderDeck('math', true);
       if (curPage === 'page-teacher') { renderTeamsAndSubmissions(); if (activeTeacherTab === 'lesson') renderTeacher(); if (activeTeacherTab === 'builder') renderBuilderCustomTasks($('builder-clearing-select').value || keys[0]); }
       ['pe', 'literature'].forEach(k => { const v = $('vid-' + (k === 'literature' ? 'lit' : k)), u = VIDS[k === 'literature' ? 'lit' : k]; if (v && u && v.getAttribute('src') !== u) v.src = u; });
-      renderHubVideos();
+      renderHubVideos(); renderHubMath(); renderHub();
     }
     function renderHubVideos() {
       let h = $('hub-videos');
       if (!h) { h = document.createElement('div'); h.id = 'hub-videos'; h.className = 'grid sm:grid-cols-2 gap-3'; $('page-student-hub').insertBefore(h, $('hub-footer')); }
       const list = [['pe', '⚽ Биеийн тамир'], ['lit', '🎵 Уран зохиол']].filter(([k]) => VIDS[k]);
       const sig = list.map(([k]) => VIDS[k]).join('|'); if (h.dataset.sig === sig) return; h.dataset.sig = sig;
-      h.innerHTML = list.map(([k, n]) => `<div class="bg-slate-800/70 rounded-2xl p-3"><div class="font-fredoka text-amber-300 mb-2">${n}</div><video src="${escapeHtml(VIDS[k])}" controls preload="metadata" class="w-full rounded-xl"></video></div>`).join('');
+      h.innerHTML = list.map(([k, n]) => `<div data-k="${k}" class="sm:col-span-2 bg-slate-800/70 rounded-2xl p-3"><div class="font-fredoka text-amber-300 mb-2">${n}</div><video src="${escapeHtml(VIDS[k])}" controls preload="metadata" class="w-full rounded-xl"></video></div>`).join('');
     }
 
     /* --- cloud файл хадгалалт (Cloudinary эсвэл Firebase Storage) --- */
     async function uploadFile(f, folder) {
       if (f.size > 100 * 1024 * 1024) throw new Error('Файл 100MB-аас их байна');
-      if (!/^(image|video)\//.test(f.type)) throw new Error('Зөвхөн зураг эсвэл бичлэг оруулна');
+      if (!/^(image|video|audio)\//.test(f.type)) throw new Error('Зөвхөн зураг, бичлэг эсвэл дуу оруулна');
       const c = window.CLOUDINARY || {};
       if (c.cloudName && c.uploadPreset) {
         const fd = new FormData(); fd.append('file', f); fd.append('upload_preset', c.uploadPreset);
